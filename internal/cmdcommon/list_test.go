@@ -127,12 +127,12 @@ func TestListCommandRequestsAndJSON(t *testing.T) {
 				requests = append(requests, r.URL.Path)
 				switch r.URL.Path {
 				case tt.listPath:
-					fmt.Fprint(w, `[{"id":5,"name":"main","enforcement":"active","source":"acme"}]`)
+					_, _ = fmt.Fprint(w, `[{"id":5,"name":"main","enforcement":"active","source":"acme"}]`)
 				case tt.detailsPath:
 					if tt.name == "repository details with parent" && r.URL.Query().Get("includes_parents") != "true" {
 						t.Errorf("parent flag missing from request: %s", r.URL)
 					}
-					fmt.Fprint(w, `{"id":5,"name":"main","enforcement":"active","source":"acme","rules":[{"type":"pull_request","parameters":{"required_approving_review_count":2}}]}`)
+					_, _ = fmt.Fprint(w, `{"id":5,"name":"main","enforcement":"active","source":"acme","rules":[{"type":"pull_request","parameters":{"required_approving_review_count":2}}]}`)
 				default:
 					http.NotFound(w, r)
 				}
@@ -152,9 +152,9 @@ func TestListCommandRequestsAndJSON(t *testing.T) {
 			os.Stdout = writer
 			err = cmd.Execute()
 			os.Stdout = oldStdout
-			writer.Close()
+			_ = writer.Close()
 			output, readErr := io.ReadAll(reader)
-			reader.Close()
+			_ = reader.Close()
 			if err != nil || readErr != nil {
 				t.Fatalf("command error = %v, read error = %v", err, readErr)
 			}

@@ -161,7 +161,7 @@ func TestFetch(t *testing.T) {
 					t.Errorf("unexpected request: %s", r.URL)
 				}
 				w.WriteHeader(tt.status)
-				fmt.Fprint(w, `{"id":5,"name":"test","enforcement":"active","rules":[{"type":"creation"}]}`)
+				_, _ = fmt.Fprint(w, `{"id":5,"name":"test","enforcement":"active","rules":[{"type":"creation"}]}`)
 			}))
 			defer server.Close()
 			baseURL := server.URL + "/"
