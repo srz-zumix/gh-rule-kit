@@ -92,9 +92,27 @@ gh rule-kit repo list -R owner/repo
 # Include parent (organization) rulesets
 gh rule-kit repo list -p
 
+# List active branch and push rulesets, including inherited rulesets
+gh rule-kit repo list --branch main
+
+# Include candidate evaluate and disabled rulesets
+gh rule-kit repo list --branch feature/example --enforcement all
+
+# Restrict branch results to rulesets owned by the repository
+gh rule-kit repo list --branch main --includes-parent=false
+
 # Show selected rules and their settings for each ruleset
 gh rule-kit repo list --rule pull_request,required_signatures
 ```
+
+For `--branch`, the branch name must be valid but does not need to exist.
+`--enforcement` defaults to `active` and accepts comma-separated or repeated
+`active`, `evaluate`, and `disabled` values, or `all` on its own. Evaluate and
+disabled results are candidates, not enforced rules. Organization and enterprise
+rulesets and fork-root push rulesets are included by default; `--includes-parent=false`
+excludes them. Legacy branch protection and actor-specific bypass permissions are
+not included. API visibility depends on the caller's permissions, and inaccessible
+ruleset details or fork-root metadata result in an error.
 
 ### `get`
 

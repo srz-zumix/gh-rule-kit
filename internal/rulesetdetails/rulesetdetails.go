@@ -85,6 +85,22 @@ func Fetch(ctx context.Context, client *gh.GitHubClient, repo repository.Reposit
 	return results, nil
 }
 
+// Select extracts selected rules from already retrieved ruleset details.
+func Select(details []*github.RepositoryRuleset, selected []string) ([]Ruleset, error) {
+	results := make([]Ruleset, 0, len(details))
+	for _, detail := range details {
+		if detail == nil || detail.ID == nil {
+			return nil, fmt.Errorf("ruleset details have no ID")
+		}
+		result, err := selectRules(detail, selected)
+		if err != nil {
+			return nil, fmt.Errorf("select rules for ruleset %d: %w", *detail.ID, err)
+		}
+		results = append(results, result)
+	}
+	return results, nil
+}
+
 func selectRules(ruleset *github.RepositoryRuleset, selected []string) (Ruleset, error) {
 	if ruleset == nil || ruleset.ID == nil || ruleset.Rules == nil {
 		return Ruleset{}, fmt.Errorf("ruleset details are missing ID or rules")
