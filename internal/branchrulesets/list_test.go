@@ -267,12 +267,22 @@ func TestListExcludesParentsByActualSource(t *testing.T) {
 	if f.count("/repos/fixture-org/fork") != 0 || f.count("/repos/upstream-org/root/rulesets") != 0 {
 		t.Fatalf("fork metadata or root rulesets were requested when parents are excluded: %+v", f.requests)
 	}
-	for _, request := range f.requests {
-		if request.path == "/repos/fixture-org/fork/rulesets/2" || request.path == "/repos/fixture-org/fork/rulesets/3" || request.path == "/repos/fixture-org/fork/rulesets/4" {
-			if !strings.Contains(request.query, "includes_parents=true") {
-				t.Errorf("unlisted active ruleset was not resolved with parents: %+v", request)
-			}
+	for _, id := range []int{2, 3, 4} {
+		if f.count(fmt.Sprintf("/repos/fixture-org/fork/rulesets/%d", id)) != 0 {
+			t.Errorf("excluded inherited ruleset %d was requested: %+v", id, f.requests)
 		}
+	}
+}
+
+func TestListUnlistedActiveInheritedRulesetInaccessible(t *testing.T) {
+	f, client := newFixtureAPI(t)
+	repo := repository.Repository{Owner: "fixture-org", Name: "repo"}
+	f.repos["fixture-org/repo"] = fixtureObject{"fork": false}
+	f.branchPages = [][]fixtureObject{{fixtureRule(2, "Organization", "fixture-org")}}
+
+	_, err := List(t.Context(), client, repo, Options{Branch: "main", IncludesParent: true})
+	if err == nil || !strings.Contains(err.Error(), "get ruleset 2 in fixture-org/repo") {
+		t.Fatalf("List() error = %v, want inaccessible inherited ruleset error", err)
 	}
 }
 
@@ -415,8 +425,11 @@ func TestListSurfacesIncompleteResponses(t *testing.T) {
 			d["conditions"] = fixtureObject{"ref_name": fixtureObject{"include": []string{"~DEFAULT_BRANCH"}, "exclude": []string{}}}
 			f.repos["fixture-org/repo"] = fixtureObject{"fork": false}
 		}, "has no default branch"},
-		{"unlisted active inaccessible", func(f *fixtureAPI, _ fixtureObject) {
-			f.branchPages = [][]fixtureObject{{fixtureRule(2, "Organization", "fixture-org")}}
+		{"unlisted active local inaccessible", func(f *fixtureAPI, _ fixtureObject) {
+			f.branchPages = [][]fixtureObject{{fixtureRule(2, "Repository", "fixture-org/repo")}}
+		}, "get ruleset 2 in fixture-org/repo"},
+		{"unlisted active unknown source inaccessible", func(f *fixtureAPI, _ fixtureObject) {
+			f.branchPages = [][]fixtureObject{{{"type": "future_rule", "ruleset_id": int64(2)}}}
 		}, "get ruleset 2 in fixture-org/repo"},
 		{"active rule without ID", func(f *fixtureAPI, _ fixtureObject) {
 			f.branchPages = [][]fixtureObject{{{"type": "future_rule"}}}
