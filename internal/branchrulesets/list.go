@@ -235,6 +235,9 @@ func (c *collector) selectCandidate(entry *candidate) (*github.RepositoryRuleset
 			}
 		}
 	}
+	if !c.options.IncludesParent && entry.source.validate() == nil && !entry.source.ownedBy(c.repo) {
+		return nil, nil, false, nil
+	}
 	d, err := c.getDetail(entry.repo, entry.id, entry.includesParents)
 	if err != nil {
 		return nil, nil, false, err
