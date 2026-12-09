@@ -3,15 +3,15 @@ package cmdcommon
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewGetCmd returns a get-ruleset command for the given scope.
 func NewGetCmd(s Scope) *cobra.Command {
-	var exporter cmdutil.Exporter
+	var rendererOptions render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "get <ruleset-id>",
@@ -40,12 +40,12 @@ func NewGetCmd(s Scope) *cobra.Command {
 				return fmt.Errorf("failed to get %s ruleset: %w", s.Noun(), err)
 			}
 
-			renderer := render.NewRenderer(render.RendererOptions{Exporter: exporter})
+			renderer := render.NewRenderer(rendererOptions)
 			return renderer.RenderRepositoryRuleset(ruleset, true)
 		},
 	}
 	s.AddTargetFlag(cmd)
 	s.AddIncludesParentFlag(cmd)
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &rendererOptions)
 	return cmd
 }

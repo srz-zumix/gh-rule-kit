@@ -3,7 +3,6 @@ package cmdcommon
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-rule-kit/internal/branchrulesets"
 	"github.com/srz-zumix/gh-rule-kit/internal/rulesetdetails"
@@ -14,7 +13,7 @@ import (
 
 // NewListCmd returns a list-rulesets command for the given scope.
 func NewListCmd(s Scope) *cobra.Command {
-	var exporter cmdutil.Exporter
+	var rendererOptions render.RendererOptions
 	var rules []string
 	var branch string
 	var enforcement []string
@@ -58,7 +57,7 @@ func NewListCmd(s Scope) *cobra.Command {
 			}
 
 			ctx := cmd.Context()
-			renderer := render.NewRenderer(render.RendererOptions{Exporter: exporter})
+			renderer := render.NewRenderer(rendererOptions)
 			if repositoryScoped && cmd.Flags().Changed("branch") {
 				results, err := branchrulesets.List(ctx, client, repository, branchOptions)
 				if err != nil {
@@ -98,6 +97,6 @@ func NewListCmd(s Scope) *cobra.Command {
 		cmdflags.StringSliceEnumVar(cmd, &enforcement, "enforcement", nil, branchrulesets.EnforcementValues(), "Filter --branch results: active, evaluate, disabled, or all (comma-separated or repeated; default active)")
 	}
 	cmdflags.StringSliceEnumVar(cmd, &rules, "rule", nil, rulesetdetails.RuleTypes(), "Show details for rule types (comma-separated or repeated)")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &rendererOptions)
 	return cmd
 }

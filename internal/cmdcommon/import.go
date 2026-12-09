@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
@@ -15,7 +14,7 @@ import (
 
 // NewImportCmd returns an import-ruleset command for the given scope.
 func NewImportCmd(s Scope) *cobra.Command {
-	var exporter cmdutil.Exporter
+	var rendererOptions render.RendererOptions
 	var createIfNotExists bool
 	var dryRun bool
 	var mappings *settings.CompiledMappings
@@ -88,7 +87,7 @@ func NewImportCmd(s Scope) *cobra.Command {
 				}
 			}
 
-			renderer := render.NewRenderer(render.RendererOptions{Exporter: exporter})
+			renderer := render.NewRenderer(rendererOptions)
 			return renderer.RenderRepositoryRuleset(ruleset, true)
 		},
 	}
@@ -96,6 +95,6 @@ func NewImportCmd(s Scope) *cobra.Command {
 	cmd.Flags().BoolVarP(&createIfNotExists, "create-if-none", "c", false, "Create a new ruleset if it does not exist")
 	cmd.Flags().BoolVarP(&dryRun, "dryrun", "n", false, "Print the ruleset that would be written without actually creating or updating it")
 	cmdflags.AddUsermapFlag(cmd, &mappings, fmt.Sprintf("User mapping file for User-type bypass actors in the target %s ruleset (as produced by 'user map' in gh-team-kit)", s.Noun()))
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &rendererOptions)
 	return cmd
 }

@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/cli/go-gh/v2/pkg/repository"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
@@ -27,7 +26,7 @@ type MigrateFlags struct {
 	GitHubActionsAppID int64
 	DryRun             bool
 	Mappings           *settings.CompiledMappings
-	Exporter           cmdutil.Exporter
+	Renderer           render.RendererOptions
 }
 
 // AddMigrateFlags registers the flags shared between org and repo migrate commands.
@@ -36,14 +35,14 @@ func AddMigrateFlags(cmd *cobra.Command, mf *MigrateFlags) {
 	f.Int64Var(&mf.GitHubActionsAppID, "github-actions-app-id", 0, "The GitHub Actions App ID for integration mapping")
 	f.BoolVarP(&mf.DryRun, "dryrun", "n", false, "Print the rulesets that would be migrated without actually creating them")
 	cmdflags.AddUsermapFlag(cmd, &mf.Mappings, "User mapping file to map source User-type bypass actor logins to destination logins (as produced by 'user map' in gh-team-kit)")
-	cmdutil.AddFormatFlags(cmd, &mf.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &mf.Renderer)
 }
 
 // ToRunOptions converts MigrateFlags to MigrateOptions for RunMigration.
 func (mf *MigrateFlags) ToRunOptions() MigrateOptions {
 	opts := MigrateOptions{
 		DryRun:   mf.DryRun,
-		Renderer: render.NewRenderer(render.RendererOptions{Exporter: mf.Exporter}),
+		Renderer: render.NewRenderer(mf.Renderer),
 	}
 	if mf.GitHubActionsAppID != 0 {
 		appID := mf.GitHubActionsAppID
