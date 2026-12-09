@@ -88,7 +88,7 @@ func NewImportCmd(s Scope) *cobra.Command {
 				}
 			}
 
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: exporter})
 			return renderer.RenderRepositoryRuleset(ruleset, true)
 		},
 	}

@@ -47,7 +47,7 @@ Use --delete to remove the original tag protection rule after successful convers
 
 			ruleset := gh.ConvertTagProtectionToRuleset(pattern)
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: opts.Exporter})
 
 			if !dryRun {
 				ruleset, err = gh.CreateRepositoryRuleset(ctx, client, repository, ruleset)

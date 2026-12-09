@@ -43,7 +43,7 @@ func NewGetCmd() *cobra.Command {
 				return fmt.Errorf("failed to get tag protection for pattern %q: %w", pattern, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: opts.Exporter})
 			return renderer.RenderTagProtection(tagProtection)
 		},
 	}

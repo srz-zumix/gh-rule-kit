@@ -47,7 +47,7 @@ func NewInsightListCmd(s Scope) *cobra.Command {
 				return fmt.Errorf("failed to list %s rule suites: %w", s.Noun(), err)
 			}
 
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: exporter})
 			return renderer.RenderRuleSuites(ruleSuites, nil)
 		},
 	}

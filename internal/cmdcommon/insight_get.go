@@ -41,7 +41,7 @@ func NewInsightGetCmd(s Scope) *cobra.Command {
 				return fmt.Errorf("failed to get %s rule suite: %w", s.Noun(), err)
 			}
 
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: exporter})
 			return renderer.RenderRuleSuiteDetail(ruleSuite)
 		},
 	}

@@ -58,7 +58,7 @@ func NewListCmd(s Scope) *cobra.Command {
 			}
 
 			ctx := cmd.Context()
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: exporter})
 			if repositoryScoped && cmd.Flags().Changed("branch") {
 				results, err := branchrulesets.List(ctx, client, repository, branchOptions)
 				if err != nil {

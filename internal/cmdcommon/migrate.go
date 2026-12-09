@@ -43,7 +43,7 @@ func AddMigrateFlags(cmd *cobra.Command, mf *MigrateFlags) {
 func (mf *MigrateFlags) ToRunOptions() MigrateOptions {
 	opts := MigrateOptions{
 		DryRun:   mf.DryRun,
-		Renderer: render.NewRenderer(mf.Exporter),
+		Renderer: render.NewRenderer(render.RendererOptions{Exporter: mf.Exporter}),
 	}
 	if mf.GitHubActionsAppID != 0 {
 		appID := mf.GitHubActionsAppID

@@ -48,7 +48,7 @@ Use --delete to remove the original branch protection rule after successful conv
 
 			ruleset := gh.ConvertBranchProtectionToRuleset(branch, protection)
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: opts.Exporter})
 
 			if !dryRun {
 				ruleset, err = gh.CreateRepositoryRuleset(ctx, client, repository, ruleset)

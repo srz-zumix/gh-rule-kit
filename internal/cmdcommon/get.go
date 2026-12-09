@@ -40,7 +40,7 @@ func NewGetCmd(s Scope) *cobra.Command {
 				return fmt.Errorf("failed to get %s ruleset: %w", s.Noun(), err)
 			}
 
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: exporter})
 			return renderer.RenderRepositoryRuleset(ruleset, true)
 		},
 	}

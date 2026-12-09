@@ -50,7 +50,7 @@ func NewExportCmd(s Scope) *cobra.Command {
 			config := gh.ExportRuleset(ruleset)
 			config.BypassActorsMeta = gh.BuildBypassActorsMeta(ctx, client, repository, ruleset)
 
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: exporter})
 			if exporter != nil {
 				return renderer.RenderExportedData(config)
 			}
