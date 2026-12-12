@@ -14,6 +14,7 @@ func NewRepoCmd() *cobra.Command {
 	}
 
 	cmd.AddCommand(repo.NewBranchProtectionCmd())
+	cmd.AddCommand(repo.NewBypassCmd())
 	cmd.AddCommand(repo.NewDeleteCmd())
 	cmd.AddCommand(repo.NewExportCmd())
 	cmd.AddCommand(repo.NewFromBranchProtectionCmd())
