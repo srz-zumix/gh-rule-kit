@@ -4,6 +4,8 @@
 package cmdcommon
 
 import (
+	"errors"
+
 	"github.com/cli/go-gh/v2/pkg/repository"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
@@ -88,4 +90,33 @@ func (s *RepoScope) AddIncludesParentFlag(cmd *cobra.Command) {
 }
 func (s *RepoScope) Parse() (repository.Repository, error) {
 	return parser.Repository(parser.RepositoryInput(s.repo))
+}
+
+// EnterpriseScope implements Scope for enterprise-level commands.
+type EnterpriseScope struct {
+	enterprise string
+}
+
+// NewEnterpriseScope returns a fresh EnterpriseScope.
+func NewEnterpriseScope() *EnterpriseScope { return &EnterpriseScope{} }
+
+func (s *EnterpriseScope) Noun() string                           { return "enterprise" }
+func (s *EnterpriseScope) NounWithArticle() string                { return "an enterprise" }
+func (s *EnterpriseScope) NotSpecifiedHint() string               { return "The --enterprise flag is required." }
+func (s *EnterpriseScope) LabelKey() string                       { return "enterprise" }
+func (s *EnterpriseScope) Label(r repository.Repository) string   { return r.Owner }
+func (s *EnterpriseScope) IncludesParent() bool                   { return false }
+func (s *EnterpriseScope) AddIncludesParentFlag(_ *cobra.Command) {}
+func (s *EnterpriseScope) AddTargetFlag(cmd *cobra.Command) {
+	cmd.Flags().StringVar(&s.enterprise, "enterprise", "", "Specify the enterprise using the [HOST/]ENTERPRISE format")
+	_ = cmd.MarkFlagRequired("enterprise")
+}
+
+// Parse resolves the enterprise slug into repository.Owner (and the host into repository.Host).
+// Unlike the other scopes, it never falls back to the current repository.
+func (s *EnterpriseScope) Parse() (repository.Repository, error) {
+	if s.enterprise == "" {
+		return repository.Repository{}, errors.New("enterprise must be specified")
+	}
+	return parser.Repository(parser.RepositoryOwnerWithHost(s.enterprise))
 }

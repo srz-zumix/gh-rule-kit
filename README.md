@@ -392,6 +392,57 @@ repo is not specified, the current repository will be used.
 implemented in go-github v73. The command structure is prepared for future
 implementation.
 
+### Repository Push Rule Bypass Requests
+
+Only push rule bypass requests (delegated bypass of push rulesets) are
+supported. Branch and tag rulesets have no bypass request API; bypasses of them
+can be inspected with `insight list --result bypass`.
+
+#### Get a repository push rule bypass request
+
+```sh
+gh rule-kit repo bypass get <bypass-request-number> [-R <repo>]
+```
+
+Get detailed information about a request to bypass push rules, including the
+violated rulesets and reviewer responses, by its number. If repo is not
+specified, the current repository will be used.
+
+**Options:**
+
+- `--format <format>`: Output format: {json} (optional)
+- `-q, --jq <expression>`: Filter JSON output using a jq expression (optional)
+- `-R, --repo <repo>`: The repository in the format 'owner/repo' (optional,
+  defaults to current repository)
+- `-t, --template <string>`: Format JSON output using a Go template (optional)
+
+#### List repository push rule bypass requests
+
+```sh
+gh rule-kit repo bypass list [-R <repo>] [--reviewer <user>] \
+  [--requester <user>] [--time-period <period>] [--status <status>]
+```
+
+List requests made by users to bypass push rules for a repository. If repo is
+not specified, the current repository will be used. When `--time-period` is
+omitted, the API returns requests from the past day.
+
+**Options:**
+
+- `--format <format>`: Output format: {json} (optional)
+- `-q, --jq <expression>`: Filter JSON output using a jq expression (optional)
+- `-R, --repo <repo>`: The repository in the format 'owner/repo' (optional,
+  defaults to current repository)
+- `--requester <user>`: Filter by the handle of the user who requested the
+  bypass (optional)
+- `--reviewer <user>`: Filter by the handle of the user who reviewed the bypass
+  request (optional)
+- `--status <status>`: Filter by request status: {completed|cancelled|approved|
+  expired|deleted|denied|open|all} (optional, API default: all)
+- `--time-period <period>`: Filter by time period: {hour|day|week|month}
+  (optional, API default: day)
+- `-t, --template <string>`: Format JSON output using a Go template (optional)
+
 ### Organization Rulesets
 
 #### List organization rulesets
@@ -558,3 +609,64 @@ org is not specified, the current repository's organization will be used.
 **Note:** This feature requires the Rule Suites API which is not yet fully
 implemented in go-github v73. The command structure is prepared for future
 implementation.
+
+### Organization Push Rule Bypass Requests
+
+#### List organization push rule bypass requests
+
+```sh
+gh rule-kit org bypass list [--owner <owner>] [--repository-name <name>] \
+  [--reviewer <user>] [--requester <user>] [--time-period <period>] \
+  [--status <status>]
+```
+
+List requests made by users to bypass push rules within an organization. If
+org is not specified, the current repository's organization will be used. When
+`--time-period` is omitted, the API returns requests from the past day.
+
+**Options:**
+
+- `--format <format>`: Output format: {json} (optional)
+- `-q, --jq <expression>`: Filter JSON output using a jq expression (optional)
+- `--owner <owner>`: The organization name (optional, defaults to current
+  repository's organization)
+- `--repository-name <name>`: Filter by repository name (optional)
+- `--requester <user>`: Filter by the handle of the user who requested the
+  bypass (optional)
+- `--reviewer <user>`: Filter by the handle of the user who reviewed the bypass
+  request (optional)
+- `--status <status>`: Filter by request status: {completed|cancelled|approved|
+  expired|deleted|denied|open|all} (optional, API default: all)
+- `--time-period <period>`: Filter by time period: {hour|day|week|month}
+  (optional, API default: day)
+- `-t, --template <string>`: Format JSON output using a Go template (optional)
+
+### Enterprise Push Rule Bypass Requests
+
+#### List enterprise push rule bypass requests
+
+```sh
+gh rule-kit enterprise bypass list --enterprise <[HOST/]enterprise> \
+  [--organization-name <name>] [--reviewer <user>] [--requester <user>] \
+  [--time-period <period>] [--status <status>]
+```
+
+List requests made by users to bypass push rules within an enterprise. When
+`--time-period` is omitted, the API returns requests from the past day.
+
+**Options:**
+
+- `--enterprise <[HOST/]enterprise>`: The enterprise slug, optionally prefixed
+  with the host (required)
+- `--format <format>`: Output format: {json} (optional)
+- `-q, --jq <expression>`: Filter JSON output using a jq expression (optional)
+- `--organization-name <name>`: Filter by organization name (optional)
+- `--requester <user>`: Filter by the handle of the user who requested the
+  bypass (optional)
+- `--reviewer <user>`: Filter by the handle of the user who reviewed the bypass
+  request (optional)
+- `--status <status>`: Filter by request status: {completed|cancelled|approved|
+  expired|deleted|denied|open|all} (optional, API default: all)
+- `--time-period <period>`: Filter by time period: {hour|day|week|month}
+  (optional, API default: day)
+- `-t, --template <string>`: Format JSON output using a Go template (optional)

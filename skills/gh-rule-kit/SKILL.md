@@ -1,6 +1,6 @@
 ---
 name: gh-rule-kit
-description: gh-rule-kit GitHub CLI extension for managing GitHub repository and organization rulesets, branch protection rules, tag protection rules, and rule suite insights. Use when listing/getting/exporting/importing/migrating rulesets, converting branch or tag protection rules to rulesets, or inspecting rule suite evaluations.
+description: gh-rule-kit GitHub CLI extension for managing GitHub repository and organization rulesets, branch protection rules, tag protection rules, rule suite insights, and push rule bypass requests. Use when listing/getting/exporting/importing/migrating rulesets, converting branch or tag protection rules to rulesets, inspecting rule suite evaluations, or reviewing push rule bypass requests.
 license: MIT
 compatibility:
   - Requires gh CLI (https://cli.github.com) with gh-rule-kit extension installed (`gh extension install srz-zumix/gh-rule-kit`)
@@ -8,7 +8,7 @@ compatibility:
 
 # gh-rule-kit
 
-`gh-rule-kit` is a GitHub CLI extension for managing GitHub Rules API resources: repository rulesets, organization rulesets, branch protection rules, tag protection rules, and rule suite insights.
+`gh-rule-kit` is a GitHub CLI extension for managing GitHub Rules API resources: repository rulesets, organization rulesets, branch protection rules, tag protection rules, rule suite insights, and push rule bypass requests.
 
 ## Prerequisites
 
@@ -61,19 +61,27 @@ gh rule-kit                              # Root command
 │   │   ├── list
 │   │   ├── get
 │   │   └── delete
-│   └── insight                          # Repository rule suite insights
+│   ├── insight                          # Repository rule suite insights
+│   │   ├── list
+│   │   └── get
+│   └── bypass                           # Repository push rule bypass requests
 │       ├── list
 │       └── get
-└── org                                  # Organization rulesets
-    ├── list                             # List organization rulesets
-    ├── get                              # Get an organization ruleset
-    ├── export                           # Export a ruleset to JSON
-    ├── import                           # Import a ruleset from JSON
-    ├── migrate                          # Migrate rulesets to another org
-    ├── delete                           # Delete a ruleset
-    └── insight                          # Organization rule suite insights
-        ├── list
-        └── get
+├── org                                  # Organization rulesets
+│   ├── list                             # List organization rulesets
+│   ├── get                              # Get an organization ruleset
+│   ├── export                           # Export a ruleset to JSON
+│   ├── import                           # Import a ruleset from JSON
+│   ├── migrate                          # Migrate rulesets to another org
+│   ├── delete                           # Delete a ruleset
+│   ├── insight                          # Organization rule suite insights
+│   │   ├── list
+│   │   └── get
+│   └── bypass                           # Organization push rule bypass requests
+│       └── list
+└── enterprise                           # Enterprise resources
+    └── bypass                           # Enterprise push rule bypass requests
+        └── list
 ```
 
 ---
@@ -333,6 +341,38 @@ gh rule-kit repo insight get <rule-suite-id> -R owner/repo
 
 ---
 
+## Repository Push Rule Bypass Requests (`gh rule-kit repo bypass`)
+
+Push rule bypass requests are created when delegated bypass is enabled on a
+push ruleset. Branch and tag rulesets have no bypass request API; inspect
+their bypasses with `insight list --result bypass`.
+
+### `list`
+
+```bash
+# List bypass requests from the past day for the current repository
+gh rule-kit repo bypass list
+
+# Filter by reviewer, requester, time period and status
+gh rule-kit repo bypass list -R owner/repo \
+  --reviewer octocat \
+  --requester monalisa \
+  --time-period month \
+  --status open
+```
+
+### `get`
+
+```bash
+# Get a bypass request (violated rulesets and reviewer responses) by number
+gh rule-kit repo bypass get <bypass-request-number> -R owner/repo
+```
+
+> Note: `--time-period` defaults to `day` and `--status` to `all` on the API
+> side.
+
+---
+
 ## Organization Ruleset Commands (`gh rule-kit org`)
 
 ### `list`
@@ -435,6 +475,36 @@ gh rule-kit org insight get <rule-suite-id> --owner myorg
 ```
 
 > Note: rule suite commands depend on the Rule Suites API and may be limited until fully supported by the underlying SDK.
+
+---
+
+## Organization Push Rule Bypass Requests (`gh rule-kit org bypass`)
+
+### `list`
+
+```bash
+# List bypass requests within an organization, filtered by repository
+gh rule-kit org bypass list --owner myorg --repository-name myrepo \
+  --time-period week
+
+# Open requests as JSON
+gh rule-kit org bypass list --owner myorg --status open --format json
+```
+
+---
+
+## Enterprise Push Rule Bypass Requests (`gh rule-kit enterprise bypass`)
+
+### `list`
+
+```bash
+# --enterprise is required ([HOST/]ENTERPRISE)
+gh rule-kit enterprise bypass list --enterprise my-enterprise
+
+# Filter by organization and status
+gh rule-kit enterprise bypass list --enterprise my-enterprise \
+  --organization-name myorg --status denied --time-period month
+```
 
 ---
 
