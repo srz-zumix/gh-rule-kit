@@ -3,15 +3,15 @@ package branch_protection
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 type GetOptions struct {
-	Exporter cmdutil.Exporter
+	Renderer render.RendererOptions
 }
 
 // NewGetCmd returns a new cobra.Command for getting branch protection settings
@@ -43,14 +43,14 @@ func NewGetCmd() *cobra.Command {
 				return fmt.Errorf("failed to get branch protection for %q: %w", branch, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts.Renderer)
 			return renderer.RenderBranchProtection(branch, protection)
 		},
 	}
 
 	f := cmd.Flags()
 	f.StringVarP(&repo, "repo", "R", "", "The repository in the format 'owner/repo'")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts.Renderer)
 
 	return cmd
 }

@@ -5,13 +5,14 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewInsightListCmd returns a list rule-suites command for the given scope.
 func NewInsightListCmd(s Scope) *cobra.Command {
-	var exporter cmdutil.Exporter
+	var rendererOptions render.RendererOptions
 	var ref string
 	var timePeriod string
 	var actorName string
@@ -47,7 +48,7 @@ func NewInsightListCmd(s Scope) *cobra.Command {
 				return fmt.Errorf("failed to list %s rule suites: %w", s.Noun(), err)
 			}
 
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(rendererOptions)
 			return renderer.RenderRuleSuites(ruleSuites, nil)
 		},
 	}
@@ -56,6 +57,6 @@ func NewInsightListCmd(s Scope) *cobra.Command {
 	cmdutil.StringEnumFlag(cmd, &timePeriod, "time-period", "", "", gh.RuleSuiteTimePeriodList, "Filter by time period")
 	cmd.Flags().StringVar(&actorName, "actor-name", "", "Filter by actor name")
 	cmdutil.StringEnumFlag(cmd, &result, "result", "", "", gh.RuleSuiteResultList, "Filter by rule suite result")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &rendererOptions)
 	return cmd
 }

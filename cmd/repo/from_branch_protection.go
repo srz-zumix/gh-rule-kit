@@ -3,8 +3,8 @@ package repo
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
@@ -13,7 +13,7 @@ import (
 
 // NewFromBranchProtectionCmd returns a new cobra.Command for converting branch protection rules to rulesets
 func NewFromBranchProtectionCmd() *cobra.Command {
-	var opts struct{ Exporter cmdutil.Exporter }
+	var opts struct{ Renderer render.RendererOptions }
 	var repoFlag string
 	var dryRun bool
 	var deleteAfter bool
@@ -48,7 +48,7 @@ Use --delete to remove the original branch protection rule after successful conv
 
 			ruleset := gh.ConvertBranchProtectionToRuleset(branch, protection)
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts.Renderer)
 
 			if !dryRun {
 				ruleset, err = gh.CreateRepositoryRuleset(ctx, client, repository, ruleset)
@@ -74,7 +74,7 @@ Use --delete to remove the original branch protection rule after successful conv
 	f.StringVarP(&repoFlag, "repo", "R", "", "The repository in the format 'owner/repo'")
 	f.BoolVarP(&dryRun, "dryrun", "n", false, "Print the ruleset that would be created without actually creating it")
 	f.BoolVar(&deleteAfter, "delete", false, "Delete the original branch protection rule after successful conversion")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts.Renderer)
 
 	return cmd
 }

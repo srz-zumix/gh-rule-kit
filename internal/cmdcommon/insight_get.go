@@ -4,15 +4,15 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewInsightGetCmd returns a get rule-suite command for the given scope.
 func NewInsightGetCmd(s Scope) *cobra.Command {
-	var exporter cmdutil.Exporter
+	var rendererOptions render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "get <rule-suite-id>",
@@ -41,11 +41,11 @@ func NewInsightGetCmd(s Scope) *cobra.Command {
 				return fmt.Errorf("failed to get %s rule suite: %w", s.Noun(), err)
 			}
 
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(rendererOptions)
 			return renderer.RenderRuleSuiteDetail(ruleSuite)
 		},
 	}
 	s.AddTargetFlag(cmd)
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &rendererOptions)
 	return cmd
 }
