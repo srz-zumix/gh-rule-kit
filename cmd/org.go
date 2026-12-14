@@ -13,6 +13,7 @@ func NewOrgCmd() *cobra.Command {
 		Long:  `Commands to manage organization rulesets`,
 	}
 
+	cmd.AddCommand(org.NewBypassCmd())
 	cmd.AddCommand(org.NewDeleteCmd())
 	cmd.AddCommand(org.NewExportCmd())
 	cmd.AddCommand(org.NewGetCmd())
