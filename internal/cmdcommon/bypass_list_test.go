@@ -31,7 +31,7 @@ func TestBypassListCommandRequestsAndJSON(t *testing.T) {
 	}{
 		{"repository", NewRepoScope(), repository.Repository{Owner: "acme", Name: "app"}, nil, "/repos/acme/app/bypass-requests/push-rules", "", ""},
 		{"organization", NewOrgScope(), repository.Repository{Owner: "acme"}, []string{"--repository-name", "app"}, "/orgs/acme/bypass-requests/push-rules", "repository_name", "app"},
-		{"enterprise", NewEnterpriseScope(), repository.Repository{Owner: "ent"}, []string{"--organization-name", "acme"}, "/enterprises/ent/bypass-requests/push-rules", "organization_name", "acme"},
+		{"enterprise", NewEnterpriseScope(), repository.Repository{Owner: "ent"}, []string{"--enterprise", "ent", "--organization-name", "acme"}, "/enterprises/ent/bypass-requests/push-rules", "organization_name", "acme"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
